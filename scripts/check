@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+cargo fmt --all --check
+cargo check --locked --all-targets
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo build --locked
+RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
+target=${CARGO_TARGET_DIR:-target}
+"$target/debug/bd-installer" --help >/dev/null
+BD_INSTALLER_BIN="$(realpath "$target/debug/bd-installer")" ./scripts/fixture-check
+if command -v desktop-file-validate >/dev/null; then desktop-file-validate assets/org.babydragon.installer.desktop; fi

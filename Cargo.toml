@@ -1,0 +1,24 @@
+[package]
+name = "bd-installer"
+version = "0.5.0-dev"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Development-only Vesper Linux installer planning and virtual image fixture"
+repository = "https://github.com/vesper-dynamics/bd-installer"
+
+[dependencies]
+bd-gui = { version = "=0.5.0-dev", path = "../bd-gui" }
+gpui = "=0.3.0"
+gpui_platform = { version = "=0.3.0", features = ["x11", "wayland", "font-kit"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "=0.11.3"
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[profile.dev]
+debug = 0

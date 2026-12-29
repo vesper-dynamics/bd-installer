@@ -1,0 +1,13 @@
+#!/bin/bash
+# Real CLI/GPUI fixture images only. The test's entire /tmp is disposable.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+bin=$(realpath "${BD_INSTALLER_BIN:-target/debug/bd-installer}")
+[[ -x "$bin" ]]
+timeout -k 3s 180s unshare --user --map-root-user --mount --net --pid --fork --kill-child --mount-proc --propagation private bash -c '
+ set -euo pipefail
+ mount -t tmpfs -o mode=1777,size=256M tmpfs /tmp
+ mkdir -m1777 /tmp/.X11-unix
+ mkdir -m700 /tmp/home /tmp/config /tmp/cache /tmp/data /tmp/runtime
+ env -i PATH=/usr/bin:/bin HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/runtime XDG_CONFIG_HOME=/tmp/config XDG_CACHE_HOME=/tmp/cache XDG_DATA_HOME=/tmp/data DBUS_SYSTEM_BUS_ADDRESS=unix:path=/tmp/no-system-bus BD_INSTALLER_BIN="$1" BD_INSTALLER_CHECK=private bash scripts/fixture-runtime
+' bash "$bin"

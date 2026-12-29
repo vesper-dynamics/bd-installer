@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Vesper Linux Installer (Development Preview)
+Comment=Plan and verify nonbootable virtual image fixtures
+Exec=bd-installer
+Icon=org.babydragon.installer
+Terminal=false
+Categories=System;
