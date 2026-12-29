@@ -29,22 +29,22 @@ fn available(v: bool) -> ActionAvailability {
 impl Wizard {
     pub fn target_page(&self, cx: &mut Context<Self>) -> Div {
         col().gap_4().child(title("Choose an installation plan","Both choices are synthetic. This development tool cannot select or write a physical disk."))
-            .child(card().p_4().child(section_label("Synthetic target")).child(format!("{VIRTUAL_ID} · {DISK_MIB} MiB virtual image · GPT / EFI"))
+            .child(col().gap_2().child(section_label("Synthetic target")).child(format!("{VIRTUAL_ID} · {DISK_MIB} MiB virtual image · GPT / EFI"))
                 .child("A new sparse regular file, not an actual disk or an installed operating system."))
-            .child(card().p_4().child(section_label("Installation mode"))
+            .child(col().gap_2().child(section_label("Installation mode"))
                 .child(action_button("full","Full-disk virtual fixture",if self.mode==Mode::FullDisk{ButtonVariant::Primary}else{ButtonVariant::Secondary},ActionAvailability::Ready,cx.listener(|v,_,_,cx|{v.mode=Mode::FullDisk;cx.notify();})))
                 .child("Build a new 1 GiB regular-file image with a FAT32 EFI partition and Btrfs subvolumes.")
                 .child(action_button("sibling","Sibling installation preview",if self.mode==Mode::Sibling{ButtonVariant::Primary}else{ButtonVariant::Secondary},ActionAvailability::Ready,cx.listener(|v,_,_,cx|{v.mode=Mode::Sibling;cx.notify();})))
                 .child("Plan an independent @vesper root and separate home without touching existing roots, partition table or EFI. Execution unavailable."))
-            .child(card().p_4().child(section_label("New disposable output directory")).child(self.destination.clone())
+            .child(col().gap_2().child(section_label("New disposable output directory")).child(self.destination.clone())
                 .child("Only a new /tmp/vesper-installer-NAME directory is permitted. Nothing is created until confirmation."))
             .child(row().justify_end().child(action_button("next","Continue",ButtonVariant::Primary,ActionAvailability::Ready,cx.listener(|v,_,_,cx|{v.page=Page::Configuration;cx.notify();}))))
     }
     pub fn config_page(&self, cx: &mut Context<Self>) -> Div {
         col().gap_4().child(title("Configure the fixture","These values describe a future installation. No real user, password, locale or input settings are changed."))
-            .child(card().p_4().child(section_label("Timezone")).child(row().flex_wrap().gap_2().children(TIMEZONES.into_iter().enumerate().map(|(i,name)|action_button(name,name,if i==self.timezone{ButtonVariant::Primary}else{ButtonVariant::Secondary},ActionAvailability::Ready,cx.listener(move|v,_,_,cx|{v.timezone=i;cx.notify();}))))))
-            .child(card().p_4().child(section_label("Keyboard layout")).child(row().flex_wrap().gap_2().children(KEYMAPS.into_iter().enumerate().map(|(i,name)|action_button(name,name,if i==self.keymap{ButtonVariant::Primary}else{ButtonVariant::Secondary},ActionAvailability::Ready,cx.listener(move|v,_,_,cx|{v.keymap=i;cx.notify();}))))))
-            .child(card().p_4().child(section_label("Proposed account name")).child(self.username.clone()).child("No password field. No real account is created; the fixture cannot log in."))
+            .child(col().gap_2().child(section_label("Timezone")).child(row().flex_wrap().gap_2().children(TIMEZONES.into_iter().enumerate().map(|(i,name)|action_button(name,name,if i==self.timezone{ButtonVariant::Primary}else{ButtonVariant::Secondary},ActionAvailability::Ready,cx.listener(move|v,_,_,cx|{v.timezone=i;cx.notify();}))))))
+            .child(col().gap_2().child(section_label("Keyboard layout")).child(row().flex_wrap().gap_2().children(KEYMAPS.into_iter().enumerate().map(|(i,name)|action_button(name,name,if i==self.keymap{ButtonVariant::Primary}else{ButtonVariant::Secondary},ActionAvailability::Ready,cx.listener(move|v,_,_,cx|{v.keymap=i;cx.notify();}))))))
+            .child(col().gap_2().child(section_label("Proposed account name")).child(self.username.clone()).child("No password field. No real account is created; the fixture cannot log in."))
             .child(row().justify_between().child(action_button("back","Back",ButtonVariant::Secondary,ActionAvailability::Ready,cx.listener(|v,_,_,cx|{v.page=Page::Target;cx.notify();})))
                 .child(action_button("plan","Build plan",ButtonVariant::Primary,ActionAvailability::Ready,cx.listener(|v,_,_,cx|v.review(cx)))))
     }
@@ -77,9 +77,9 @@ impl Wizard {
         }
         col().gap_4()
             .child(title("Review the exact plan","Nothing has been written. Review all operations before confirming."))
-            .child(card().p_3().child(section_label("Target and mode")).child(plan.mode.name()).child(format!("{} · {} MiB",plan.target_id,plan.target_size_mib)).child(plan.destination.display().to_string()))
-            .child(card().p_3().child(section_label("Filesystem layout")).child(layout).when(plan.executable,|d|d.child("EFI → /efi. Only a nonbootable README marker; no bootloader is installed.")))
-            .child(card().p_3().child(section_label("Proposed configuration")).child(format!("Timezone {} · Keymap {} · User {}",plan.timezone,plan.keymap,plan.username))
+            .child(col().gap_2().child(section_label("Target and mode")).child(plan.mode.name()).child(format!("{} · {} MiB",plan.target_id,plan.target_size_mib)).child(plan.destination.display().to_string()))
+            .child(col().gap_2().child(section_label("Filesystem layout")).child(layout).when(plan.executable,|d|d.child("EFI → /efi. Only a nonbootable README marker; no bootloader is installed.")))
+            .child(col().gap_2().child(section_label("Proposed configuration")).child(format!("Timezone {} · Keymap {} · User {}",plan.timezone,plan.keymap,plan.username))
                 .child(div().text_size(bd_gui::TypeScale::sm()).text_color(color(Role::Muted)).child(format!("Review SHA-256: {digest}"))))
             .child(card().p_3().child(section_label("Explicit confirmation"))
                 .when(plan.executable,|d|d.child(format!("Type {CONFIRMATION} to allow creating and verifying the new regular-file image. It will NOT boot.")).child(self.confirmation.clone()))
@@ -94,8 +94,8 @@ impl Wizard {
         ));
         if let Some(receipt) = &self.receipt {
             result = result.child(
-                card()
-                    .p_4()
+                col()
+                    .gap_2()
                     .child(section_label("Verified image"))
                     .child(receipt.image.display().to_string())
                     .child(format!(
@@ -114,7 +114,7 @@ impl Wizard {
                     })),
             );
         } else {
-            result = result.child(card().p_4().child(self.status.clone()));
+            result = result.child(col().child(self.status.clone()));
         }
         result.child(action_button(
             "restart",

@@ -40,3 +40,13 @@ selection, review, cancel, stale refusal and typed-confirmation image creation.
 All fixture actions were inside a user/mount/net/PID namespace with fresh
 tmpfs and disposable XDG directories. Both CLI and GUI artifacts were
 verified regular-file images and removed with the private namespace.
+
+The wizard now uses one 42px window header with a compact step indicator.
+The centered content is unboxed except for the deliberate confirmation
+review. Development-only scope remains prominent on every page, with
+all plan fields, exact digest, confirmation, disabled Apply and status
+preserved. Strict check passed, including all 4 unit tests and private
+CLI/actual headless GPUI fixture creation. The new isolated visual smoke
+mapped the initial target selection, captured the README screenshot and
+verified the default output directory was not created. No host install,
+physical devices, actual guest boot or physical input was tested.

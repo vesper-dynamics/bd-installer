@@ -13,9 +13,9 @@ Part of [Baby Dragon](https://github.com/vesper-dynamics/baby-dragon).
 **Do not use this as a production OS installer.** A real QEMU/OVMF guest boot
 and installation acceptance gate is still pending.
 
-![Vesper Linux Installer reviewing its synthetic GPT, EFI and Btrfs layout before confirmation](assets/screenshots/main.png)
+![Vesper Linux Installer offering its two synthetic installation plans](assets/screenshots/main.png)
 
-*Real native wizard running in an isolated nested Wayland session. The reviewed virtual plan has not been written; the image action remains disabled until explicit confirmation.*
+*Real native wizard running in an isolated nested Wayland session. The first step offers the two virtual plans without writing anything; creation remains disabled until exact review and typed confirmation.*
 
 ## Run
 
