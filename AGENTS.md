@@ -1,11 +1,15 @@
 # Working on bd-installer
 
-Read README, architecture, and HANDOFF first. Keep typed plan, regular-file
-executor, and GPUI wizard separate. This is a development-only simulator with
-real filesystem metadata in newly created disposable regular files.
-Do not enumerate physical disks, expose a block-device path, use sudo,
-mount, losetup, change EFI or host settings, install packages, or build an
-ISO. Sibling mode remains plan-only until a real isolated VM is verified.
-No credentials. Never overwrite any existing target. Use synthetic files and
-private user/mount/net/PID namespaces with a fresh tmpfs for testing.
-Run ./scripts/check, record actual verification and gaps. Commit as system.
+Simulate installing Vesper Linux into disposable image files.
+
+Follow the [shared rules](../baby-dragon/AGENTS.md). [HANDOFF.md](HANDOFF.md) says what is true now.
+
+**Start in** [docs/architecture.md](docs/architecture.md).
+
+**Rules here**
+
+- Keep the typed plan, regular-file executor and GPUI wizard separate.
+- Do not enumerate physical disks, expose a block-device path, use sudo, mount or losetup, change EFI
+  or host settings, install packages or build an ISO.
+- Never overwrite an existing target. No credentials.
+- Sibling mode stays plan-only until a real isolated VM is verified.
