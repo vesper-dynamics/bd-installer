@@ -16,4 +16,4 @@ Updated 2026-12-31.
 ## Next
 
 - Put a real system in the image and boot it in an isolated VM. See the map's
-  [installer boundaries](../baby-dragon/docs/installers.md).
+  [installer boundaries](../baby-dragon/docs/operations/installers.md).
