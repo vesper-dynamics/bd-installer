@@ -143,33 +143,28 @@ impl Wizard {
     }
 }
 pub fn run(headless: bool) {
-    let app = if headless {
-        bd_gui::headless_application()
-    } else {
-        bd_gui::application()
-    };
     let passed = Rc::new(Cell::new(false));
     let finish = passed.clone();
-    app.run(move |cx: &mut App| {
-        cx.on_window_closed(|cx, _| cx.quit()).detach();
-        // Explicit local theme, no theme-store watcher or writes from installer.
-        bd_gui::start_theme_sync_with_preview(cx, Some(DesktopTheme::Vesper));
-        let spec = bd_gui::AppWindowSpec::standard("org.babydragon.installer").expect("valid ID");
-        let opening = cx.open_window(spec.options(cx, None), |w, cx| {
-            w.set_window_title("Vesper Linux Installer · Development");
-            cx.new(Wizard::new)
+    // Explicit local theme, no theme-store watcher or writes from installer.
+    bd_gui::runtime::RuntimeApp::new()
+        .headless(headless)
+        .theme_preview(DesktopTheme::Vesper)
+        .run(move |cx: &mut App| {
+            let spec = bd_gui::AppWindowSpec::standard("org.babydragon.installer")
+                .expect("valid ID")
+                .title("Vesper Linux Installer · Development");
+            let opening = bd_gui::runtime::open_window(cx, &spec, |_, cx| Wizard::new(cx));
+            cx.spawn(async move |cx| {
+                let handle = opening.await.expect("installer window");
+                cx.update(|cx| cx.activate(true));
+                if headless {
+                    private_flow(handle, cx).await;
+                    finish.set(true);
+                    cx.update(|cx| cx.quit());
+                }
+            })
+            .detach();
         });
-        cx.spawn(async move |cx| {
-            let handle = opening.await.expect("installer window");
-            cx.update(|cx| cx.activate(true));
-            if headless {
-                private_flow(handle, cx).await;
-                finish.set(true);
-                cx.update(|cx| cx.quit());
-            }
-        })
-        .detach();
-    });
     if headless && !passed.get() {
         std::process::exit(1);
     }
