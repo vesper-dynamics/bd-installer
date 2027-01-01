@@ -2,8 +2,11 @@ use super::{CONFIRMATION, Page, Wizard};
 use bd_gui::{
     ActionAvailability, ButtonVariant, Role, action_button, card, col, color, row, section_label,
 };
+use bd_gui::{
+    prelude::*,
+    ui::{Context, Div, div, px},
+};
 use bd_installer::plan::{DISK_MIB, KEYMAPS, Mode, TIMEZONES, VIRTUAL_ID};
-use gpui::{Context, Div, div, prelude::*, px};
 
 fn title(text: &str, detail: &str) -> Div {
     col()

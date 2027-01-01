@@ -4,11 +4,14 @@ use bd_gui::{
     Icon, Role, canvas_bg, color, drag_spacer, header_window_buttons, icon_view, keyboard_group,
     resize_grips, row, titlebar_shell,
 };
-use gpui::{Context, Window, div, prelude::*, px};
+use bd_gui::{
+    prelude::*,
+    ui::{Context, Decorations, MouseButton, Render, Window, div, px},
+};
 
-impl gpui::Render for Wizard {
+impl Render for Wizard {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let client = matches!(w.window_decorations(), gpui::Decorations::Client { .. });
+        let client = matches!(w.window_decorations(), Decorations::Client { .. });
         let step = match self.page {
             Page::Target => "1 of 4",
             Page::Configuration => "2 of 4",
@@ -24,16 +27,14 @@ impl gpui::Render for Wizard {
                     .child(icon_view(Icon::Settings, 18., Role::Accent))
                     .child("Vesper Installer · Virtual only")
                     .when(client, |d| {
-                        d.on_mouse_down(gpui::MouseButton::Left, |e, w, _| {
+                        d.on_mouse_down(MouseButton::Left, |e, w, _| {
                             if e.click_count == 2 {
                                 w.zoom_window()
                             } else {
                                 w.start_window_move()
                             }
                         })
-                        .on_mouse_down(gpui::MouseButton::Right, |e, w, _| {
-                            w.show_window_menu(e.position)
-                        })
+                        .on_mouse_down(MouseButton::Right, |e, w, _| w.show_window_menu(e.position))
                     }),
             )
             .child(drag_spacer(client))

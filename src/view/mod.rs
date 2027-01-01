@@ -1,12 +1,15 @@
 //! Native wizard. It never enumerates devices or writes settings.
 mod chrome;
 mod pages;
+use bd_gui::ui::{
+    App, AppContext, AsyncApp, Context, Entity, Focusable, KeyDownEvent, KeyUpEvent, Keystroke,
+    PlatformInput, Window, WindowHandle,
+};
 use bd_gui::{DesktopTheme, TextField};
 use bd_installer::{
     fixture::{self, Receipt},
     plan::{Draft, KEYMAPS, Mode, Plan, TIMEZONES},
 };
-use gpui::{App, AppContext, Context, Entity};
 use std::{cell::Cell, path::PathBuf, rc::Rc, time::Duration};
 
 const CONFIRMATION: &str = "CREATE VIRTUAL IMAGE";
@@ -141,7 +144,7 @@ impl Wizard {
 }
 pub fn run(headless: bool) {
     let app = if headless {
-        gpui_platform::headless()
+        bd_gui::headless_application()
     } else {
         bd_gui::application()
     };
@@ -150,7 +153,7 @@ pub fn run(headless: bool) {
     app.run(move |cx: &mut App| {
         cx.on_window_closed(|cx, _| cx.quit()).detach();
         // Explicit local theme, no theme-store watcher or writes from installer.
-        bd_gui::start_theme_sync(cx, DesktopTheme::Vesper, Some(DesktopTheme::Vesper));
+        bd_gui::start_theme_sync_with_preview(cx, Some(DesktopTheme::Vesper));
         let spec = bd_gui::AppWindowSpec::standard("org.babydragon.installer").expect("valid ID");
         let opening = cx.open_window(spec.options(cx, None), |w, cx| {
             w.set_window_title("Vesper Linux Installer · Development");
@@ -171,24 +174,20 @@ pub fn run(headless: bool) {
         std::process::exit(1);
     }
 }
-fn press(w: &mut gpui::Window, app: &mut App, key: &'static str) {
-    let stroke = gpui::Keystroke::parse(key).expect("valid fixture key");
+fn press(w: &mut Window, app: &mut App, key: &'static str) {
+    let stroke = Keystroke::parse(key).expect("valid fixture key");
     w.dispatch_event(
-        gpui::PlatformInput::KeyDown(gpui::KeyDownEvent {
+        PlatformInput::KeyDown(KeyDownEvent {
             keystroke: stroke.clone(),
             is_held: false,
             prefer_character_input: false,
         }),
         app,
     );
-    w.dispatch_event(
-        gpui::PlatformInput::KeyUp(gpui::KeyUpEvent { keystroke: stroke }),
-        app,
-    );
+    w.dispatch_event(PlatformInput::KeyUp(KeyUpEvent { keystroke: stroke }), app);
     w.draw(app).clear(app);
 }
-async fn private_flow(handle: gpui::WindowHandle<Wizard>, cx: &mut gpui::AsyncApp) {
-    use gpui::Focusable;
+async fn private_flow(handle: WindowHandle<Wizard>, cx: &mut AsyncApp) {
     let destination = format!("/tmp/vesper-installer-gui-{}", std::process::id());
     let execute = std::env::var("BD_INSTALLER_CHECK").as_deref() == Ok("private");
     cx.update(|app| {

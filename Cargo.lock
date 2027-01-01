@@ -539,8 +539,6 @@ name = "bd-installer"
 version = "0.5.0-dev"
 dependencies = [
  "bd-gui",
- "gpui",
- "gpui_platform",
  "serde",
  "serde_json",
  "sha2",
