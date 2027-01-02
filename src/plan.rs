@@ -6,7 +6,7 @@ use std::path::{Component, Path, PathBuf};
 pub const DISK_MIB: u64 = 1024;
 pub const SECTOR_BYTES: u64 = 512;
 pub const MIB: u64 = 1024 * 1024;
-pub const VIRTUAL_ID: &str = "vesper-synthetic-gpt-1024";
+pub const VIRTUAL_ID: &str = "knight-synthetic-gpt-1024";
 pub const ESP_START_MIB: u64 = 1;
 pub const ESP_SIZE_MIB: u64 = 128;
 pub const ROOT_START_MIB: u64 = ESP_START_MIB + ESP_SIZE_MIB;
@@ -47,10 +47,10 @@ impl Default for Draft {
     fn default() -> Self {
         Self {
             mode: Mode::FullDisk,
-            destination: PathBuf::from("/tmp/vesper-installer-preview"),
+            destination: PathBuf::from("/tmp/kl-installer-preview"),
             timezone: "UTC".into(),
             keymap: "us".into(),
-            username: "vesper".into(),
+            username: "knight".into(),
         }
     }
 }
@@ -91,8 +91,8 @@ pub fn valid_destination(path: &Path) -> bool {
             .components()
             .all(|c| matches!(c, Component::RootDir | Component::Normal(_)))
         && path.file_name().and_then(|f| f.to_str()).is_some_and(|s| {
-            s.starts_with("vesper-installer-")
-                && s.len() > 17
+            s.starts_with("kl-installer-")
+                && s.len() > "kl-installer-".len()
                 && s.len() <= 80
                 && s.bytes()
                     .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
@@ -100,7 +100,7 @@ pub fn valid_destination(path: &Path) -> bool {
         && path
             .as_os_str()
             .as_encoded_bytes()
-            .starts_with(b"/tmp/vesper-installer-")
+            .starts_with(b"/tmp/kl-installer-")
 }
 fn valid_username(s: &str) -> bool {
     !s.is_empty()
@@ -113,7 +113,10 @@ fn valid_username(s: &str) -> bool {
 impl Plan {
     pub fn from_draft(d: &Draft) -> Result<Self, String> {
         if !valid_destination(&d.destination) {
-            return Err("Choose a NEW /tmp/vesper-installer-NAME directory; never a device or existing file.".into());
+            return Err(
+                "Choose a NEW /tmp/kl-installer-NAME directory; never a device or existing file."
+                    .into(),
+            );
         }
         if !TIMEZONES.contains(&d.timezone.as_str()) {
             return Err("Choose one of the supported fixture time zones.".into());
@@ -129,13 +132,13 @@ impl Plan {
             (
                 vec![
                     Partition {
-                        name: "Vesper EFI".into(),
+                        name: "Knight EFI".into(),
                         start_mib: ESP_START_MIB,
                         size_mib: ESP_SIZE_MIB,
                         filesystem: "FAT32".into(),
                     },
                     Partition {
-                        name: "Vesper root".into(),
+                        name: "Knight root".into(),
                         start_mib: ROOT_START_MIB,
                         size_mib: ROOT_SIZE_MIB,
                         filesystem: "Btrfs".into(),
@@ -159,10 +162,10 @@ impl Plan {
             (
                 vec![],
                 [
-                    ("@vesper", "/"),
-                    ("@vesper-home", "/home"),
-                    ("@vesper-log", "/var/log"),
-                    ("@vesper-cache", "/var/cache"),
+                    ("@knight", "/"),
+                    ("@knight-home", "/home"),
+                    ("@knight-log", "/var/log"),
+                    ("@knight-cache", "/var/cache"),
                 ]
                 .into_iter()
                 .map(|(name, mount)| Subvolume {
@@ -250,7 +253,7 @@ mod tests {
         .unwrap();
         assert!(p.partitions.is_empty());
         assert!(!p.executable);
-        assert_eq!(p.subvolumes[1].name, "@vesper-home");
+        assert_eq!(p.subvolumes[1].name, "@knight-home");
         assert!(p.confirm(&p.digest().unwrap()).is_err());
     }
     #[test]
@@ -259,8 +262,8 @@ mod tests {
             "/dev/sda",
             "/dev/loop0",
             "/tmp/../../dev/sda",
-            "/tmp/vesper-installer-",
-            "/tmp/vesper-installer-a/subdir",
+            "/tmp/kl-installer-",
+            "/tmp/kl-installer-a/subdir",
             "/home/user/new",
             "relative",
         ] {

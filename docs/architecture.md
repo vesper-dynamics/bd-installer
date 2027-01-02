@@ -2,7 +2,7 @@
 
 - `src/plan.rs` derives a canonical versioned plan from an explicit draft.
   No block-device target type exists. Destination is one direct new
-  `/tmp/vesper-installer-NAME` directory, fixed synthetic ID/size, bounded
+  `/tmp/kl-installer-NAME` directory, fixed synthetic ID/size, bounded
   static timezone and keymap lists, and a proposed ASCII username. All
   derived fields are recomputed before review/confirmation and digested.
 - `src/fixture.rs` is the only writing boundary. It refuses sibling mode,

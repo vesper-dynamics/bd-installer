@@ -1,11 +1,11 @@
 [package]
-name = "bd-installer"
-version = "0.5.0"
+name = "kl-installer"
+version = "0.6.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "Development-only Vesper Linux installer planning and virtual image fixture"
-repository = "https://github.com/vesper-dynamics/bd-installer"
+description = "Development-only Knight Linux installer planning and virtual image fixture"
+repository = "https://github.com/vesper-dynamics/kl-installer"
 
 [dependencies]
 bd-gui = { version = "^0.8.0", path = "../bd-gui" }

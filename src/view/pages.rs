@@ -6,7 +6,7 @@ use bd_gui::{
     prelude::*,
     ui::{Context, Div, div, px},
 };
-use bd_installer::plan::{DISK_MIB, KEYMAPS, Mode, TIMEZONES, VIRTUAL_ID};
+use kl_installer::plan::{DISK_MIB, KEYMAPS, Mode, TIMEZONES, VIRTUAL_ID};
 
 fn title(text: &str, detail: &str) -> Div {
     col()
@@ -38,9 +38,9 @@ impl Wizard {
                 .child(action_button("full","Full-disk virtual fixture",if self.mode==Mode::FullDisk{ButtonVariant::Primary}else{ButtonVariant::Secondary},ActionAvailability::Ready,cx.listener(|v,_,_,cx|{v.mode=Mode::FullDisk;cx.notify();})))
                 .child("Build a new 1 GiB regular-file image with a FAT32 EFI partition and Btrfs subvolumes.")
                 .child(action_button("sibling","Sibling installation preview",if self.mode==Mode::Sibling{ButtonVariant::Primary}else{ButtonVariant::Secondary},ActionAvailability::Ready,cx.listener(|v,_,_,cx|{v.mode=Mode::Sibling;cx.notify();})))
-                .child("Plan an independent @vesper root and separate home without touching existing roots, partition table or EFI. Execution unavailable."))
+                .child("Plan an independent @knight root and separate home without touching existing roots, partition table or EFI. Execution unavailable."))
             .child(col().gap_2().child(section_label("New disposable output directory")).child(self.destination.clone())
-                .child("Only a new /tmp/vesper-installer-NAME directory is permitted. Nothing is created until confirmation."))
+                .child("Only a new /tmp/kl-installer-NAME directory is permitted. Nothing is created until confirmation."))
             .child(row().justify_end().child(action_button("next","Continue",ButtonVariant::Primary,ActionAvailability::Ready,cx.listener(|v,_,_,cx|{v.page=Page::Configuration;cx.notify();}))))
     }
     pub fn config_page(&self, cx: &mut Context<Self>) -> Div {
@@ -93,7 +93,7 @@ impl Wizard {
     pub fn result_page(&self, cx: &mut Context<Self>) -> Div {
         let mut result = col().gap_4().child(title(
             "Verification result",
-            "Development-only artifact; this is not an installed or bootable Vesper Linux system.",
+            "Development-only artifact; this is not an installed or bootable Knight Linux system.",
         ));
         if let Some(receipt) = &self.receipt {
             result = result.child(

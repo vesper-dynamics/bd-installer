@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- Rename the package, executable and desktop identity to kl-installer.
+- Use Knight Linux names and matching disposable fixture identifiers.
+
 ## 0.5.0
 
 - Native GPUI installation planning wizard with synthetic full-disk and

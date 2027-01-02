@@ -1,21 +1,21 @@
-# Vesper Linux Installer
+# Knight Linux Installer
 
-<img align="right" src="assets/repo-mark.svg" width="96" height="96" alt="Vesper Linux installer development mark">
+<img align="right" src="assets/repo-mark.svg" width="96" height="96" alt="Knight Linux installer development mark">
 
-**A native Baby Dragon installer wizard, currently for development only.**
+**A native Knight Linux installer wizard, currently for development only.**
 
 Review installation intent for a synthetic virtual disk, configure a proposed
 timezone, keyboard layout and account name, and explicitly confirm a new
 nonbootable regular-file fixture. No device discovery, mount, loop device,
 privilege escalation, bootloader, password or actual OS installation exists.
 
-Part of [Baby Dragon](https://github.com/vesper-dynamics/baby-dragon).
+Uses the graphical toolkit from [Baby Dragon](https://github.com/vesper-dynamics/baby-dragon).
 **Do not use this as a production OS installer.** A real QEMU/OVMF guest boot
 and installation acceptance gate is still pending.
 
-![Vesper Linux Installer offering its two synthetic installation plans](assets/screenshots/main.png)
+![Knight Linux Installer offering its two synthetic installation plans](assets/screenshots/main.png)
 
-*Real native wizard running in an isolated nested Wayland session. The first step offers the two virtual plans without writing anything; creation remains disabled until exact review and typed confirmation.*
+*The native wizard (under its original name) running in an isolated nested Wayland session. The first step offers the two virtual plans without writing anything; creation remains disabled until exact review and typed confirmation.*
 
 ## Run
 
@@ -25,13 +25,13 @@ Build from this checkout:
 
 ```sh
 cargo build --locked
-./target/debug/bd-installer
+./target/debug/kl-installer
 ```
 
 The wizard has four stages: synthetic target, proposed configuration, review
 with SHA-256 digest and typed confirmation, and verification results.
 Full-disk mode only creates a new directory named
-`/tmp/vesper-installer-NAME` and a sparse 1 GiB regular-file image. Existing
+`/tmp/kl-installer-NAME` and a sparse 1 GiB regular-file image. Existing
 files and paths (including symlinks and device paths) are refused.
 Sibling mode is **preview-only**, with independent subvolumes and no
 partition, EFI or existing system changes.
@@ -41,7 +41,7 @@ partition, EFI or existing system changes.
 | Mode | Root | Home | Log | Cache | EFI |
 |---|---|---|---|---|---|
 | Full virtual fixture | `@` | `@home` | `@log` | `@cache` | New FAT32 ESP, mounted at `/efi` in proposed fstab |
-| Sibling (preview only) | `@vesper` | `@vesper-home` | `@vesper-log` | `@vesper-cache` | Existing EFI and boot order untouched |
+| Sibling (preview only) | `@knight` | `@knight-home` | `@knight-log` | `@knight-cache` | Existing EFI and boot order untouched |
 
 GPT uses a 128 MiB ESP and a 894 MiB Btrfs partition in a fixed 1024 MiB
 synthetic disk. Btrfs uses zstd level 1 on the fixture data and proposed mounts.
@@ -52,15 +52,15 @@ nonbootable notice only, never an EFI executable.
 ## Inspect a plan from CLI
 
 ```sh
-./target/debug/bd-installer --plan full /tmp/vesper-installer-example UTC us vesper
-./target/debug/bd-installer --plan sibling /tmp/vesper-installer-example UTC us vesper
+./target/debug/kl-installer --plan full /tmp/kl-installer-example UTC us knight
+./target/debug/kl-installer --plan sibling /tmp/kl-installer-example UTC us knight
 ```
 
 The explicit fixture command takes the exact review digest printed by the
 full-disk plan:
 
 ```sh
-./target/debug/bd-installer --fixture /tmp/vesper-installer-example UTC us vesper REVIEWED_SHA256
+./target/debug/kl-installer --fixture /tmp/kl-installer-example UTC us knight REVIEWED_SHA256
 ```
 
 Dependencies for fixture construction are `sgdisk`, `mkfs.fat`, mtools

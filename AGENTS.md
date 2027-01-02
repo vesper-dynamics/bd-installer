@@ -1,6 +1,6 @@
-# Working on bd-installer
+# Working on kl-installer
 
-Simulate installing Vesper Linux into disposable image files.
+Simulate installing Knight Linux into disposable image files.
 
 Follow the [shared rules](../baby-dragon/AGENTS.md). [HANDOFF.md](HANDOFF.md) says what is true now.
 

@@ -25,7 +25,7 @@ impl Render for Wizard {
                     .gap_2()
                     .px_2()
                     .child(icon_view(Icon::Settings, 18., Role::Accent))
-                    .child("Vesper Installer · Virtual only")
+                    .child("Knight Installer · Virtual only")
                     .when(client, |d| {
                         d.on_mouse_down(MouseButton::Left, |e, w, _| {
                             if e.click_count == 2 {

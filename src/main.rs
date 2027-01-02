@@ -1,5 +1,5 @@
 mod view;
-use bd_installer::{
+use kl_installer::{
     fixture,
     plan::{Draft, Mode, Plan},
 };
@@ -21,7 +21,7 @@ fn cli(args: &[String]) -> Result<(), String> {
     match args {
         [option] if option == "--help" || option == "-h" => {
             println!(
-                "Vesper Linux installer development preview\n  bd-installer [--headless-check]\n  bd-installer --plan full|sibling /tmp/vesper-installer-NAME TIMEZONE KEYMAP USERNAME\n  bd-installer --fixture /tmp/vesper-installer-NAME TIMEZONE KEYMAP USERNAME REVIEWED_SHA256\nNo actual devices, mounting, OS installation, bootloader, login or passwords."
+                "Knight Linux installer development preview\n  kl-installer [--headless-check]\n  kl-installer --plan full|sibling /tmp/kl-installer-NAME TIMEZONE KEYMAP USERNAME\n  kl-installer --fixture /tmp/kl-installer-NAME TIMEZONE KEYMAP USERNAME REVIEWED_SHA256\nNo actual devices, mounting, OS installation, bootloader, login or passwords."
             );
             Ok(())
         }

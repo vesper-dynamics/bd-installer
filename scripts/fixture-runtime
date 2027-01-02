@@ -1,38 +1,38 @@
 #!/bin/bash
 set -euo pipefail
-[[ "$(id -u)" = 0 && "$(stat -f -c %T /tmp)" = tmpfs && "$HOME" = /tmp/home && "$BD_INSTALLER_CHECK" = private ]]
-app=$BD_INSTALLER_BIN
-dest=/tmp/vesper-installer-cli-proof
-digest=$("$app" --plan full "$dest" UTC us vesper | python -c 'import json,sys; p=json.load(sys.stdin); assert p["plan"]["target_size_mib"]==1024; print(p["digest"])')
-"$app" --plan sibling "$dest" UTC us vesper | python -c 'import json,sys; p=json.load(sys.stdin)["plan"]; assert not p["executable"] and not p["partitions"] and p["subvolumes"][1]["name"]=="@vesper-home"'
-if "$app" --fixture "$dest" UTC us vesper wrong; then exit 1; fi
+[[ "$(id -u)" = 0 && "$(stat -f -c %T /tmp)" = tmpfs && "$HOME" = /tmp/home && "$KL_INSTALLER_CHECK" = private ]]
+app=$KL_INSTALLER_BIN
+dest=/tmp/kl-installer-cli-proof
+digest=$("$app" --plan full "$dest" UTC us knight | python -c 'import json,sys; p=json.load(sys.stdin); assert p["plan"]["target_size_mib"]==1024; print(p["digest"])')
+"$app" --plan sibling "$dest" UTC us knight | python -c 'import json,sys; p=json.load(sys.stdin)["plan"]; assert not p["executable"] and not p["partitions"] and p["subvolumes"][1]["name"]=="@knight-home"'
+if "$app" --fixture "$dest" UTC us knight wrong; then exit 1; fi
 test ! -e "$dest"
-if "$app" --plan full /dev/sda UTC us vesper; then exit 1; fi
+if "$app" --plan full /dev/sda UTC us knight; then exit 1; fi
 test ! -e "$dest"
 # A symlink or existing target is refused; the sentinel remains unchanged.
 mkdir /tmp/sentinel
 printf 'unchanged\n' >/tmp/sentinel/keep
-ln -s /tmp/sentinel /tmp/vesper-installer-link
-link_digest=$("$app" --plan full /tmp/vesper-installer-link UTC us vesper | python -c 'import json,sys; print(json.load(sys.stdin)["digest"])')
-if "$app" --fixture /tmp/vesper-installer-link UTC us vesper "$link_digest"; then exit 1; fi
+ln -s /tmp/sentinel /tmp/kl-installer-link
+link_digest=$("$app" --plan full /tmp/kl-installer-link UTC us knight | python -c 'import json,sys; print(json.load(sys.stdin)["digest"])')
+if "$app" --fixture /tmp/kl-installer-link UTC us knight "$link_digest"; then exit 1; fi
 test "$(cat /tmp/sentinel/keep)" = unchanged
 test "$(find /tmp/sentinel -type f | wc -l)" = 1
-"$app" --fixture "$dest" UTC us vesper "$digest" > /tmp/receipt-output.json
+"$app" --fixture "$dest" UTC us knight "$digest" > /tmp/receipt-output.json
 python - "$dest" <<'PY'
 import json,os,sys
 p=sys.argv[1]
 r=json.load(open(p+"/receipt.json"))
 assert not r["bootable"]
-assert r["image"]==p+"/vesper-fixture.img"
+assert r["image"]==p+"/knight-fixture.img"
 assert os.stat(r["image"]).st_size==1024*1024*1024
 assert os.stat(r["image"]).st_blocks*512<256*1024*1024
 assert len(r["verified"])==5
 assert r==json.load(open("/tmp/receipt-output.json"))
 PY
 expected=$(python -c 'import json;print(json.load(open("/tmp/receipt-output.json"))["sha256"])')
-test "$(sha256sum "$dest/vesper-fixture.img" | cut -d" " -f1)" = "$expected"
-if "$app" --fixture "$dest" UTC us vesper "$digest"; then exit 1; fi
-test "$(sha256sum "$dest/vesper-fixture.img" | cut -d" " -f1)" = "$expected"
+test "$(sha256sum "$dest/knight-fixture.img" | cut -d" " -f1)" = "$expected"
+if "$app" --fixture "$dest" UTC us knight "$digest"; then exit 1; fi
+test "$(sha256sum "$dest/knight-fixture.img" | cut -d" " -f1)" = "$expected"
 echo "PASS CLI GPT/FAT32/Btrfs fixture, sparse image, subvolumes, zstd, partition hashes, stale/sibling/device path and no-clobber checks."
 "$app" --headless-check
 test ! -e "$XDG_CONFIG_HOME/baby-dragon/settings.json"

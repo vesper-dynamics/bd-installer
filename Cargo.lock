@@ -535,8 +535,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "bd-installer"
-version = "0.5.0"
+name = "kl-installer"
+version = "0.6.0"
 dependencies = [
  "bd-gui",
  "serde",

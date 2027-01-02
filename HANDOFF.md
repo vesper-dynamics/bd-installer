@@ -1,6 +1,6 @@
-# bd-installer · handoff
+# kl-installer · handoff
 
-Updated 2026-12-31.
+Version 0.6.0.
 
 ## True now
 

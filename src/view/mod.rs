@@ -6,7 +6,7 @@ use bd_gui::ui::{
     PlatformInput, Window, WindowHandle,
 };
 use bd_gui::{DesktopTheme, TextField};
-use bd_installer::{
+use kl_installer::{
     fixture::{self, Receipt},
     plan::{Draft, KEYMAPS, Mode, Plan, TIMEZONES},
 };
@@ -47,10 +47,10 @@ impl Wizard {
         let destination = field(
             cx,
             "New output directory",
-            "/tmp/vesper-installer-NAME",
-            "/tmp/vesper-installer-preview",
+            "/tmp/kl-installer-NAME",
+            "/tmp/kl-installer-preview",
         );
-        let username = field(cx, "Proposed username", "lowercase username", "vesper");
+        let username = field(cx, "Proposed username", "lowercase username", "knight");
         let confirmation = field(cx, "Confirm virtual image creation", CONFIRMATION, "");
         for f in [&destination, &username, &confirmation] {
             cx.observe(f, |_, _, cx| cx.notify()).detach();
@@ -152,9 +152,9 @@ pub fn run(headless: bool) {
         .with_headless(headless)
         .with_theme_preview(DesktopTheme::Vesper)
         .run(move |cx: &mut App| {
-            let spec = bd_gui::AppWindowSpec::standard("org.babydragon.installer")
+            let spec = bd_gui::AppWindowSpec::standard("org.knightlinux.installer")
                 .expect("valid ID")
-                .with_title("Vesper Linux Installer · Development");
+                .with_title("Knight Linux Installer · Development");
             let opening = bd_gui::runtime::open_window(cx, &spec, |_, cx| Wizard::new(cx));
             cx.spawn(async move |cx| {
                 let handle = opening.await.expect("installer window");
@@ -185,8 +185,8 @@ fn press(w: &mut Window, app: &mut App, key: &'static str) {
     w.draw(app).clear(app);
 }
 async fn private_flow(handle: WindowHandle<Wizard>, cx: &mut AsyncApp) {
-    let destination = format!("/tmp/vesper-installer-gui-{}", std::process::id());
-    let execute = std::env::var("BD_INSTALLER_CHECK").as_deref() == Ok("private");
+    let destination = format!("/tmp/kl-installer-gui-{}", std::process::id());
+    let execute = std::env::var("KL_INSTALLER_CHECK").as_deref() == Ok("private");
     cx.update(|app| {
         app.update_window(handle.into(), |root, w, app| {
             let view = root.downcast::<Wizard>().unwrap();
@@ -217,7 +217,7 @@ async fn private_flow(handle: WindowHandle<Wizard>, cx: &mut AsyncApp) {
             assert!(view.read(app).page == Page::Review);
             assert_eq!(
                 view.read(app).reviewed.as_ref().unwrap().0.subvolumes[1].name,
-                "@vesper-home"
+                "@knight-home"
             );
             assert!(!view.read(app).can_apply(app));
             view.update(app, |v, cx| v.cancel(cx));

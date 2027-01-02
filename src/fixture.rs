@@ -19,7 +19,7 @@ use tempfile::{NamedTempFile, TempDir};
 
 type Result<T> = std::result::Result<T, String>;
 const CHUNK: usize = 1024 * 1024;
-const NOTICE: &str = "VESPER LINUX DEVELOPMENT FIXTURE ONLY\nNOT BOOTABLE. NO OPERATING SYSTEM, LOGIN OR BOOTLOADER INCLUDED.\n";
+const NOTICE: &str = "KNIGHT LINUX DEVELOPMENT FIXTURE ONLY\nNOT BOOTABLE. NO OPERATING SYSTEM, LOGIN OR BOOTLOADER INCLUDED.\n";
 const TOOLS: [&str; 7] = [
     "/usr/bin/sgdisk",
     "/usr/bin/mkfs.fat",
@@ -95,7 +95,7 @@ fn make_seed(stage: &Path, plan: &Plan) -> Result<PathBuf> {
     let seed = stage.join("root-tree");
     for path in [
         "@/etc",
-        "@/usr/share/vesper-fixture",
+        "@/usr/share/knight-fixture",
         "@home",
         "@log",
         "@cache",
@@ -106,20 +106,20 @@ fn make_seed(stage: &Path, plan: &Plan) -> Result<PathBuf> {
         |name: &str, bytes: &[u8]| fs::write(seed.join(name), bytes).map_err(|e| e.to_string());
     write(
         "@/etc/os-release",
-        b"NAME=\"Vesper Linux development fixture\"\nID=vesper-fixture\nVERSION_ID=0.5-dev\n",
+        b"NAME=\"Knight Linux development fixture\"\nID=knight-fixture\nVERSION_ID=0.6\n",
     )?;
     write(
-        "@/etc/vesper-installer-plan.json",
+        "@/etc/kl-installer-plan.json",
         &serde_json::to_vec_pretty(plan).map_err(|e| e.to_string())?,
     )?;
     write(
         "@/etc/vconsole.conf",
         format!("KEYMAP={}\n", plan.keymap).as_bytes(),
     )?;
-    write("@/etc/fstab",b"# Development fixture only; not installed or bootable.\nLABEL=VESPER_FIXTURE / btrfs subvol=@,compress=zstd:1 0 0\nLABEL=VESPER_FIXTURE /home btrfs subvol=@home,compress=zstd:1 0 0\nLABEL=VESPER_FIXTURE /var/log btrfs subvol=@log,compress=zstd:1 0 0\nLABEL=VESPER_FIXTURE /var/cache btrfs subvol=@cache,compress=zstd:1 0 0\nLABEL=VESPER_EFI /efi vfat defaults 0 2\n")?;
+    write("@/etc/fstab",b"# Development fixture only; not installed or bootable.\nLABEL=KNIGHT_FIXTURE / btrfs subvol=@,compress=zstd:1 0 0\nLABEL=KNIGHT_FIXTURE /home btrfs subvol=@home,compress=zstd:1 0 0\nLABEL=KNIGHT_FIXTURE /var/log btrfs subvol=@log,compress=zstd:1 0 0\nLABEL=KNIGHT_FIXTURE /var/cache btrfs subvol=@cache,compress=zstd:1 0 0\nLABEL=KNIGHT_EFI /efi vfat defaults 0 2\n")?;
     // Deterministic synthetic data large enough to exercise zstd compression.
     write(
-        "@/usr/share/vesper-fixture/README.txt",
+        "@/usr/share/knight-fixture/README.txt",
         NOTICE.repeat(4096).as_bytes(),
     )?;
     Ok(seed)
@@ -216,22 +216,22 @@ pub fn apply(plan: &Plan, confirmed_digest: &str) -> Result<Receipt> {
             "--clear",
             &esp_geometry,
             "--typecode=1:ef00",
-            "--change-name=1:Vesper EFI",
+            "--change-name=1:Knight EFI",
             &root_geometry,
             "--typecode=2:8300",
-            "--change-name=2:Vesper root",
+            "--change-name=2:Knight root",
             &disk_fd,
         ],
     )?;
     let _ = tool(
         dir,
         "/usr/bin/mkfs.fat",
-        &["-F", "32", "-n", "VESPER_EFI", &esp_fd],
+        &["-F", "32", "-n", "KNIGHT_EFI", &esp_fd],
     )?;
     let _ = tool(
         dir,
         "/usr/bin/mmd",
-        &["-i", &esp_fd, "::/EFI", "::/EFI/vesper-fixture"],
+        &["-i", &esp_fd, "::/EFI", "::/EFI/knight-fixture"],
     )?;
     let notice = dir.join("NOTICE.TXT");
     fs::write(&notice, NOTICE).map_err(|e| e.to_string())?;
@@ -242,13 +242,13 @@ pub fn apply(plan: &Plan, confirmed_digest: &str) -> Result<Receipt> {
             "-i",
             &esp_fd,
             notice.to_str().ok_or("Invalid fixture path")?,
-            "::/EFI/vesper-fixture/README.TXT",
+            "::/EFI/knight-fixture/README.TXT",
         ],
     )?;
     let notice_read = text(&tool(
         dir,
         "/usr/bin/mtype",
-        &["-i", &esp_fd, "::/EFI/vesper-fixture/README.TXT"],
+        &["-i", &esp_fd, "::/EFI/knight-fixture/README.TXT"],
     )?);
     if notice_read != NOTICE {
         return Err("FAT32 marker verification failed.".into());
@@ -257,7 +257,7 @@ pub fn apply(plan: &Plan, confirmed_digest: &str) -> Result<Receipt> {
     let args = [
         "-q",
         "-L",
-        "VESPER_FIXTURE",
+        "KNIGHT_FIXTURE",
         "--rootdir",
         seed.to_str().ok_or("Invalid seed path")?,
         "--subvol",
@@ -364,7 +364,7 @@ pub fn apply(plan: &Plan, confirmed_digest: &str) -> Result<Receipt> {
         return Err("Copied partition hash does not match verified source file.".into());
     }
     let sha256 = hash_region(disk.as_file(), 0, DISK_MIB * MIB)?;
-    let output = plan.destination.join("vesper-fixture.img");
+    let output = plan.destination.join("knight-fixture.img");
     let file = disk
         .persist_noclobber(&output)
         .map_err(|e| e.error.to_string())?;
@@ -404,7 +404,7 @@ mod tests {
     #[test]
     fn rejects_before_any_image_writes() {
         let t = tempfile::Builder::new()
-            .prefix("vesper-installer-test-")
+            .prefix("kl-installer-test-")
             .tempdir_in("/tmp")
             .unwrap();
         let mut d = Draft {

@@ -8,6 +8,6 @@ cargo test --locked
 cargo build --locked
 RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
 target=${CARGO_TARGET_DIR:-target}
-"$target/debug/bd-installer" --help >/dev/null
-BD_INSTALLER_BIN="$(realpath "$target/debug/bd-installer")" ./scripts/fixture-check
-if command -v desktop-file-validate >/dev/null; then desktop-file-validate assets/org.babydragon.installer.desktop; fi
+"$target/debug/kl-installer" --help >/dev/null
+KL_INSTALLER_BIN="$(realpath "$target/debug/kl-installer")" ./scripts/fixture-check
+if command -v desktop-file-validate >/dev/null; then desktop-file-validate assets/org.knightlinux.installer.desktop; fi
