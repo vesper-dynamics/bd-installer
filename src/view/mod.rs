@@ -40,7 +40,9 @@ impl Wizard {
                      label: &'static str,
                      hint: &'static str,
                      text: &'static str| {
-            cx.new(|cx| TextField::new(label, hint, text, 256, cx).expect("valid fixture input"))
+            cx.new(|cx| {
+                TextField::try_new(label, hint, text, 256, cx).expect("valid fixture input")
+            })
         };
         let destination = field(
             cx,
@@ -147,12 +149,12 @@ pub fn run(headless: bool) {
     let finish = passed.clone();
     // Explicit local theme, no theme-store watcher or writes from installer.
     bd_gui::runtime::RuntimeApp::new()
-        .headless(headless)
-        .theme_preview(DesktopTheme::Vesper)
+        .with_headless(headless)
+        .with_theme_preview(DesktopTheme::Vesper)
         .run(move |cx: &mut App| {
             let spec = bd_gui::AppWindowSpec::standard("org.babydragon.installer")
                 .expect("valid ID")
-                .title("Vesper Linux Installer · Development");
+                .with_title("Vesper Linux Installer · Development");
             let opening = bd_gui::runtime::open_window(cx, &spec, |_, cx| Wizard::new(cx));
             cx.spawn(async move |cx| {
                 let handle = opening.await.expect("installer window");

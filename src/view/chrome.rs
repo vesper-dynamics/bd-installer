@@ -6,12 +6,12 @@ use bd_gui::{
 };
 use bd_gui::{
     prelude::*,
-    ui::{Context, Decorations, MouseButton, Render, Window, div, px},
+    ui::{Context, MouseButton, Render, Window, div, px},
 };
 
 impl Render for Wizard {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let client = matches!(w.window_decorations(), Decorations::Client { .. });
+        let client = bd_gui::is_client_decorated(w);
         let step = match self.page {
             Page::Target => "1 of 4",
             Page::Configuration => "2 of 4",
