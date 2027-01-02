@@ -1,6 +1,6 @@
 [package]
 name = "bd-installer"
-version = "0.5.0-dev"
+version = "0.5.0"
 edition = "2024"
 license = "MIT"
 publish = false
@@ -8,7 +8,7 @@ description = "Development-only Vesper Linux installer planning and virtual imag
 repository = "https://github.com/vesper-dynamics/bd-installer"
 
 [dependencies]
-bd-gui = { version = "=0.5.0-dev", path = "../bd-gui" }
+bd-gui = { version = "^0.5.0", path = "../bd-gui" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "=0.11.3"

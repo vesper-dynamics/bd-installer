@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0-dev
+## 0.5.0
 
 - Native GPUI installation planning wizard with synthetic full-disk and
   preview-only sibling modes.
